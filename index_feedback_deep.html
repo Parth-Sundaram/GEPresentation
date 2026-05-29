@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback App &amp; Shopping List Recurrence — Parth Sundaram</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --gea-grad-cover: linear-gradient(95deg, #026AAB 0%, #04629E 22%, #075488 55%, #0A4877 78%, #0C426E 100%);
+    --gea-grad-banner: linear-gradient(90deg, #1283BE 0%, #0E6FA8 40%, #0A4D85 75%, #0C426E 100%);
+    --ink: #0C406B;
+    --ink-soft: #1f4f7a;
+    --muted: #5f6b78;
+    --danger: #b3261e;
+  }
+  .reveal { font-family: 'Helvetica Neue', Arial, sans-serif; color: var(--ink); }
+  .reveal .slides section { padding: 0; height: 100%; text-align: left; }
+  .cover { background: var(--gea-grad-cover); color: #fff; width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .cover .logo { position: absolute; top: 7%; left: 5.5%; width: 16%; max-width: 220px; }
+  .cover .circle { position: absolute; width: 56%; aspect-ratio: 1; bottom: -18%; right: -8%; border: 1.4px solid rgba(255,255,255,0.32); border-radius: 50%; }
+  .cover .title { position: absolute; left: 6%; top: 32%; font-size: 6.4vw; font-weight: 700; line-height: 1.0; letter-spacing: -0.015em; color: #fff; }
+  .cover .sub { position: absolute; left: 6%; top: 64%; font-style: italic; font-size: 1.55vw; color: rgba(255,255,255,0.88); }
+  .cover .meta { position: absolute; right: 7%; bottom: 14%; color: #fff; }
+  .cover .meta .name { font-size: 2.0vw; font-weight: 500; margin-bottom: 0.7em; line-height: 1.05; }
+  .cover .meta .line { font-size: 1.25vw; color: rgba(255,255,255,0.92); font-style: italic; margin-bottom: 0.3em; }
+  .closing { background: var(--gea-grad-cover); color: #fff; width: 100%; height: 100%; position: relative; overflow: hidden; }
+  .closing .logo { position: absolute; top: 8%; left: 5.5%; width: 16%; max-width: 220px; }
+  .closing .circle-tr { position: absolute; width: 50%; aspect-ratio: 1; top: -28%; right: -10%; border: 1.4px solid rgba(255,255,255,0.30); border-radius: 50%; }
+  .closing .circle-br { position: absolute; width: 38%; aspect-ratio: 1; bottom: -16%; right: 4%; border: 1.4px solid rgba(255,255,255,0.30); border-radius: 50%; }
+  .closing .thanks { position: absolute; left: 6%; top: 50%; transform: translateY(-50%); font-size: 6.6vw; font-weight: 700; letter-spacing: -0.015em; }
+  .closing .closing-meta { position: absolute; right: 7%; bottom: 14%; color: #fff; }
+  .closing .closing-meta .name { font-size: 2.0vw; font-weight: 500; margin-bottom: 0.7em; line-height: 1.05; }
+  .closing .closing-meta .line { font-size: 1.25vw; color: rgba(255,255,255,0.92); font-style: italic; margin-bottom: 0.3em; }
+  .content { width: 100%; height: 100%; background: #fff; position: relative; }
+  .content .banner { position: absolute; top: 0; left: 0; right: 0; height: 13%; background: var(--gea-grad-banner); display: flex; align-items: center; justify-content: space-between; padding: 0 4%; }
+  .content .banner-title { color: #fff; font-size: 3.0vw; font-weight: 700; letter-spacing: -0.01em; line-height: 1; margin: 0; }
+  .content .banner-logo { height: 50%; max-height: 75px; }
+  .content .body { position: absolute; top: 13%; left: 0; right: 0; bottom: 0; padding: 2.2vw 5%; overflow: hidden; }
+  .content .lead { font-size: 1.45vw; color: var(--ink); line-height: 1.45; margin: 0 0 1.4vw 0; }
+  .content ul.bullets { list-style: none; padding: 0; margin: 0; }
+  .content ul.bullets li { font-size: 1.25vw; color: var(--ink); line-height: 1.6; padding: 0.25vw 0 0.25vw 1.4vw; position: relative; }
+  .content ul.bullets li::before { content: "•"; position: absolute; left: 0; color: var(--ink); }
+  .grid-wrap { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; gap: 1.2vw 2vw; height: 100%; }
+  .grid-cell { padding: 0.5vw 0.6vw; }
+  .grid-cell .gh { font-size: 1.6vw; font-weight: 700; color: var(--ink); margin: 0 0 0.4vw 0; line-height: 1.1; }
+  .grid-cell .gb { font-size: 1.1vw; color: var(--ink-soft); line-height: 1.5; margin: 0; }
+  .grid-cell .gb p { margin: 0 0 0.4vw; }
+  .grid-cell ul { list-style: none; padding: 0; margin: 0; font-size: 1.1vw; color: var(--ink-soft); line-height: 1.6; }
+  .grid-cell ul li { padding-left: 1.1vw; position: relative; }
+  .grid-cell ul li::before { content: "\2022"; position: absolute; left: 0; color: var(--ink); font-weight: 700; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2vw; }
+  .pipe-col .pn { display: flex; align-items: center; gap: 0.6vw; background: #f7f9fb; border: 1px solid #dfe5ec; border-radius: 8px; padding: 0.55vw 0.85vw; cursor: pointer; width: 100%; transition: all .15s; margin-bottom: 0.3vw; font-family: inherit; }
+  .pipe-col .pn:hover { border-color: #99b4d0; }
+  .pipe-col .pn.active { background: #e8f1fb; border-color: #185FA5; }
+  .pipe-col .pn .num { width: 1.5vw; height: 1.5vw; border-radius: 50%; background: #fff; border: 1px solid #c4cdd8; display: flex; align-items: center; justify-content: center; font-size: 0.85vw; color: var(--muted); flex-shrink: 0; }
+  .pipe-col .pn.active .num { background: #185FA5; color: #fff; border-color: #185FA5; }
+  .pipe-col .pn .l { font-size: 0.9vw; color: var(--ink); text-align: left; }
+  .pipe-col .pn .m { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 0.72vw; color: var(--muted); margin-left: auto; }
+  .pipe-col .conn { width: 2px; height: 0.4vw; background: #c4cdd8; margin-left: 0.75vw; }
+
+  /* Slide 5 reveal panel (diagram / data mode) */
+  .approach-grid { display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 2vw; align-items: center; }
+  .pipe-note { font-size: 0.85vw; color: var(--muted); font-style: italic; margin-top: 0.8vw; padding-left: 0.2vw; }
+  .rv-panel { border: 1px solid #dfe5ec; border-radius: 10px; background: #fcfdfe; min-height: 19vw; display: flex; flex-direction: column; overflow: hidden; }
+  .rv-head { display: flex; align-items: center; justify-content: space-between; padding: 0.6vw 0.9vw; border-bottom: 1px solid #eef2f6; }
+  .rv-title { font-size: 0.95vw; font-weight: 600; color: var(--ink); line-height: 1.2; padding-right: 0.5vw; }
+  .rv-toggle { display: inline-flex; border: 1px solid #c4cdd8; border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+  .rv-toggle button { border: none; padding: 0.3vw 0.7vw; font-size: 0.78vw; background: #fff; color: var(--ink); cursor: pointer; font-family: inherit; }
+  .rv-toggle button.active { background: #185FA5; color: #fff; }
+  .rv-body { flex: 1; padding: 1vw 1.1vw; display: flex; align-items: center; justify-content: center; }
+  .rv-empty { color: #8a96a4; font-style: italic; font-size: 0.9vw; text-align: center; }
+  .rv-svg { width: 100%; height: 100%; max-height: 15vw; }
+  /* data-state cards */
+  .rv-data { width: 100%; }
+  .rv-data .ds-card { background: #f7f9fb; border: 1px solid #dfe5ec; border-radius: 7px; padding: 0.6vw 0.8vw; margin-bottom: 0.5vw; }
+  .rv-data .ds-t { font-size: 0.72vw; letter-spacing: 0.02em; color: var(--muted); margin-bottom: 0.3vw; }
+  .rv-data .ds-obj { font-family: 'SF Mono', Menlo, monospace; font-size: 0.78vw; line-height: 1.5; color: var(--ink); }
+  .rv-data .ds-obj .k { color: #185FA5; }
+  .rv-data .ds-obj .v { color: #7a5810; }
+  .rv-data .ds-badge { display: inline-block; font-size: 0.68vw; background: #c0dd97; color: #173404; padding: 0.1vw 0.5vw; border-radius: 6px; margin-top: 0.3vw; }
+  /* shared svg node text inside reveal diagrams */
+  .rv-svg .b { fill: #f7f9fb; stroke: #c4cdd8; stroke-width: 1.5; }
+  .rv-svg .b.accent { fill: #e8f1fb; stroke: #185FA5; stroke-width: 2; }
+  .rv-svg .b.dash { stroke-dasharray: 5 3; }
+  .rv-svg .tx { font-family: 'SF Mono', Menlo, monospace; font-size: 13px; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+  .rv-svg .tx.accent { fill: #185FA5; }
+  .rv-svg .lbl { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }
+  .rv-svg .ln { stroke: #c4cdd8; stroke-width: 1.6; fill: none; }
+  .rv-svg .ln.blue { stroke: #185FA5; }
+
+  /* Business-need contextual loop graphic */
+  .ctx-loop { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; height: 100%; align-items: center; }
+  .ctx-text h3 { font-size: 2.0vw; font-weight: 700; color: var(--ink); margin: 0 0 1vw 0; line-height: 1.15; }
+  .ctx-text p { font-size: 1.25vw; color: var(--ink-soft); line-height: 1.55; margin: 0 0 0.8vw 0; }
+  .ctx-text .accent-line { font-size: 1.3vw; color: #185FA5; font-weight: 600; line-height: 1.4; margin-top: 1.2vw; }
+  .ctx-loop-svg { width: 100%; height: 80%; }
+  .ctx-loop-svg .loop-arc { fill: none; stroke: #c4cdd8; stroke-width: 2; }
+  .ctx-loop-svg .loop-node { fill: #f7f9fb; stroke: #c4cdd8; stroke-width: 1.5; }
+  .ctx-loop-svg .loop-node.gap { fill: #e8f1fb; stroke: #185FA5; stroke-width: 2.5; }
+  .ctx-loop-svg .loop-tx { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; font-weight: 500; }
+  .ctx-loop-svg .loop-tx.gap { fill: #185FA5; font-weight: 700; }
+  .ctx-loop-svg .loop-sub { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 10.5px; fill: var(--muted); text-anchor: middle; }
+  .pipe-detail { background: #fff; border: 1px solid #c7d3e2; border-left: 3px solid #185FA5; border-radius: 8px; padding: 1vw 1.2vw; }
+  .pipe-detail .t { font-size: 1.05vw; font-weight: 600; color: var(--ink); margin: 0 0 0.5vw 0; }
+  .pipe-detail .b { font-size: 0.95vw; color: var(--muted); line-height: 1.55; margin: 0 0 0.9vw 0; }
+  .pipe-detail .before { display: flex; align-items: flex-start; gap: 0.5vw; background: #fcecec; border-radius: 6px; padding: 0.55vw 0.85vw; font-size: 0.9vw; color: #6b1010; line-height: 1.5; }
+  .pipe-detail .before-mark { color: var(--danger); font-weight: 700; flex-shrink: 0; }
+  .pipe-empty { color: #8a96a4; font-style: italic; text-align: center; padding: 1.5vw; font-size: 0.95vw; }
+  .wdm { position: relative; height: 23vw; background: #f7f9fb; border-radius: 10px; border: 1px solid #dfe5ec; overflow: hidden; }
+  .wdm .src { position: absolute; top: 1vw; left: 50%; transform: translateX(-50%); width: 80%; background: #fff; border: 1px solid #c4cdd8; border-radius: 6px; padding: 0.5vw 0.8vw; text-align: center; z-index: 4; }
+  .wdm .src .t { font-family: 'SF Mono', Menlo, monospace; font-size: 0.85vw; color: var(--ink); }
+  .wdm .src .s { font-size: 0.78vw; color: var(--muted); margin-top: 0.1vw; }
+  .wdm .pipe { position: absolute; top: 4.3vw; left: 50%; transform: translateX(-50%); width: 2px; height: 3vw; background: #c4cdd8; z-index: 1; }
+  .wdm .pulse { position: absolute; top: 4.3vw; left: 50%; transform: translateX(-50%); width: 8px; height: 8px; border-radius: 50%; background: #185FA5; opacity: 0; z-index: 5; }
+  .wdm .pulse.fire { animation: wdmdrop .8s ease-in forwards; }
+  @keyframes wdmdrop { 0%{ top: 4.3vw; opacity: 1; } 100%{ top: 9.5vw; opacity: 0; } }
+  .wdm .wrap-box { position: absolute; top: 9vw; left: 50%; transform: translateX(-50%) scale(1.12); width: 88%; height: 12vw; border: 2px dashed #185FA5; border-radius: 10px; opacity: 0; transition: all .5s cubic-bezier(.4,0,.2,1); z-index: 1; }
+  .wdm .wrap-label { position: absolute; top: -0.8vw; left: 1.3vw; background: #f7f9fb; padding: 0 0.5vw; font-family: 'SF Mono', Menlo, monospace; font-size: 0.85vw; color: #185FA5; }
+  .wdm .gen { position: absolute; top: 11vw; left: 50%; transform: translateX(-50%); width: 60%; transition: all .5s cubic-bezier(.4,0,.2,1); z-index: 2; }
+  .wdm .gen-box { position: relative; background: #fff; border: 1px solid #c4cdd8; border-radius: 6px; padding: 0.7vw 0.9vw; transition: border-color .3s; }
+  .wdm .lock { position: absolute; top: 0.4vw; right: 0.5vw; font-size: 1vw; color: #99a3b0; }
+  .wdm .gen-title { font-family: 'SF Mono', Menlo, monospace; font-size: 0.85vw; color: var(--ink); margin-bottom: 0.3vw; }
+  .wdm .gen-field { font-family: 'SF Mono', Menlo, monospace; font-size: 0.85vw; color: var(--muted); padding: 0.1vw 0; }
+  .wdm .gen-edit { color: var(--danger); transition: opacity .4s; opacity: 0; }
+  .wdm .gen-warning { position: absolute; left: 50%; transform: translateX(-50%); margin-top: 0.4vw; font-family: 'SF Mono', Menlo, monospace; font-size: 0.78vw; color: var(--danger); opacity: 0; transition: opacity .3s; white-space: nowrap; }
+  .wdm.modify-on .gen-edit { opacity: 1; }
+  .wdm.modify-on.destroyed .gen-edit { animation: wdmflash .9s ease-out forwards; }
+  .wdm.modify-on.destroyed .gen-warning { opacity: 1; transition-delay: .8s; }
+  @keyframes wdmflash {
+    0%   { opacity: 1; background: transparent; color: var(--danger); }
+    20%  { opacity: 1; background: rgba(179,38,30,0.25); color: var(--danger); }
+    60%  { opacity: 0.4; background: rgba(179,38,30,0.10); }
+    100% { opacity: 0; background: transparent; }
+  }
+  .wdm .rec { position: absolute; bottom: 1vw; left: 50%; transform: translateX(-50%) translateY(20px); width: 70%; background: #e8f1fb; border: 1px solid #185FA5; border-radius: 6px; padding: 0.4vw 0.9vw; font-family: 'SF Mono', Menlo, monospace; font-size: 0.85vw; color: #185FA5; text-align: center; opacity: 0; transition: all .5s cubic-bezier(.4,0,.2,1) .1s; z-index: 3; }
+  .wdm .rec-tag { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 0.65vw; background: #185FA5; color: #fff; padding: 0.1vw 0.5vw; border-radius: 8px; margin-left: 0.4vw; letter-spacing: 0.02em; text-transform: uppercase; }
+  .wdm.wrap-on .wrap-box { opacity: 1; transform: translateX(-50%) scale(1); }
+  .wdm.wrap-on .rec { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .wdm.modify-on .gen-box { border-color: var(--danger); }
+  .wdm .gen-box.shake { animation: wdmshake .5s ease; }
+  @keyframes wdmshake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  .wdm-ctrl { display: flex; gap: 0.6vw; align-items: center; flex-wrap: wrap; margin-top: 0.7vw; }
+  .wdm-ctrl button { background: #fff; border: 1px solid #c4cdd8; border-radius: 6px; padding: 0.4vw 0.85vw; font-size: 0.9vw; color: var(--ink); cursor: pointer; font-family: inherit; transition: all .15s; }
+  .wdm-ctrl button:hover { border-color: #99b4d0; }
+  .wdm-ctrl button.active { border-color: #185FA5; color: #185FA5; background: #e8f1fb; }
+  .wdm-ctrl .spacer { flex: 1; }
+  .rx-row { display: flex; align-items: center; gap: 0.8vw; margin: 0 0 0.7vw; flex-wrap: wrap; }
+  .rx-row label { font-size: 0.95vw; color: var(--muted); }
+  .rx-row input[type=number] { width: 4vw; padding: 0.25vw 0.4vw; font-size: 0.95vw; border: 1px solid #c4cdd8; border-radius: 4px; font-family: inherit; }
+  .rx-seg { display: inline-flex; border: 1px solid #c4cdd8; border-radius: 6px; overflow: hidden; }
+  .rx-seg button { border: none; padding: 0.35vw 0.8vw; font-size: 0.9vw; background: #fff; color: var(--ink); cursor: pointer; font-family: inherit; }
+  .rx-seg button.active { background: #e8f1fb; color: #185FA5; }
+  .rx-row input[type=range] { flex: 1; }
+  .rx-zone { border-radius: 10px; padding: 0.9vw 1.1vw; margin: 0.6vw 0; }
+  .rx-built { background: #eaf3de; border: 1px solid #c0dd97; }
+  .rx-handoff { background: transparent; border: 1.5px dashed #a89677; }
+  .rx-ztitle { display: flex; align-items: center; gap: 0.6vw; font-size: 0.95vw; font-weight: 600; margin-bottom: 0.5vw; color: var(--ink); }
+  .rx-badge { font-size: 0.72vw; padding: 0.1vw 0.55vw; border-radius: 4px; font-weight: 500; }
+  .rx-badge-built { background: #c0dd97; color: #173404; }
+  .rx-badge-handoff { background: #fac775; color: #412402; }
+  .rx-track { position: relative; height: 3vw; margin: 0.3vw 0; }
+  .rx-line { position: absolute; top: 1.5vw; left: 0; right: 0; height: 2px; background: #c4cdd8; }
+  .rx-marker { position: absolute; top: 1vw; width: 12px; height: 12px; border-radius: 50%; transform: translateX(-50%); transition: left .3s; }
+  .rx-created { background: var(--muted); }
+  .rx-due { background: #185FA5; }
+  .rx-now { position: absolute; top: 0.3vw; width: 2px; height: 2.5vw; background: var(--ink); transform: translateX(-50%); transition: left .15s; z-index: 3; }
+  .rx-mlabel { position: absolute; top: 1.9vw; font-size: 0.78vw; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+  .rx-calc { font-family: 'SF Mono', Menlo, monospace; font-size: 0.85vw; color: var(--muted); line-height: 1.8; margin-top: 0.5vw; }
+  .rx-calc b { color: var(--ink); font-weight: 600; }
+  .rx-status { display: inline-flex; align-items: center; gap: 0.3vw; font-size: 0.9vw; font-weight: 500; padding: 0.15vw 0.7vw; border-radius: 4px; font-family: inherit; }
+  .rx-status.notdue { background: #f1efe8; color: var(--muted); }
+  .rx-status.due { background: #e8f1fb; color: #185FA5; }
+  .rx-handoff-body { font-family: 'SF Mono', Menlo, monospace; font-size: 0.82vw; color: var(--muted); line-height: 1.6; }
+  .rx-noop { color: #7a5810; }
+  .bnflow { display: flex; align-items: stretch; gap: 0; margin: 0 0 1vw; }
+  .bnflow .bn { flex: 1; background: #f7f9fb; border: 1px solid #dfe5ec; border-radius: 10px; padding: 1.2vw 0.8vw; cursor: pointer; text-align: center; min-width: 0; transition: all .15s; font-family: inherit; }
+  .bnflow .bn:hover { border-color: #99b4d0; }
+  .bnflow .bn.active { background: #e8f1fb; border-color: #185FA5; }
+  .bnflow .bn .ic { font-size: 2vw; color: #185FA5; margin-bottom: 0.4vw; }
+  .bnflow .bn .lab { font-size: 1.0vw; color: var(--ink); line-height: 1.35; font-weight: 500; }
+  .bnflow .arr { display: flex; align-items: center; justify-content: center; color: #99a3b0; font-size: 1.8vw; flex-shrink: 0; width: 2.2vw; }
+  .bndetail { padding: 1vw 1.3vw; background: #fff; border: 1px solid #c7d3e2; border-left: 3px solid #185FA5; border-radius: 8px; min-height: 5vw; }
+  .bndetail .t { font-size: 1.05vw; font-weight: 600; color: var(--ink); margin: 0 0 0.4vw 0; }
+  .bndetail .b { font-size: 0.95vw; color: var(--muted); line-height: 1.55; margin: 0; }
+  .bndetail.empty { color: #8a96a4; font-style: italic; text-align: center; padding: 1.8vw; }
+  .roux-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; height: 60%; }
+  .roux-ph { background: #f1efe8; border: 2px dashed #b4b2a9; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #5f5e5a; }
+  .roux-ph .icon { font-size: 3vw; opacity: 0.5; margin-bottom: 0.5vw; }
+  .roux-ph .label { font-size: 1.2vw; font-weight: 600; }
+  .roux-ph .sub { font-size: 0.9vw; color: #888780; margin-top: 0.3vw; }
+  .roux-caption { margin-top: 1.5vw; font-size: 1.2vw; color: var(--ink-soft); line-height: 1.5; }
+  .bvh { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1vw; align-items: stretch; }
+  .bvh .col { border-radius: 8px; padding: 0.7vw 0.9vw; }
+  .bvh .shipped { background: #eaf3de; border: 1px solid #c0dd97; }
+  .bvh .handoff-col { background: transparent; border: 1.5px dashed #a89677; }
+  .bvh .col-t { display: flex; align-items: center; gap: 0.5vw; margin-bottom: 0.5vw; font-size: 0.85vw; font-weight: 600; }
+  .bvh .col-t .b { font-size: 0.7vw; padding: 0.1vw 0.5vw; border-radius: 4px; }
+  .bvh .shipped .b { background: #c0dd97; color: #173404; }
+  .bvh .handoff-col .b { background: #fac775; color: #412402; }
+  .bvh .item { background: rgba(255,255,255,0.6); border-radius: 5px; padding: 0.4vw 0.65vw; font-size: 0.85vw; margin-bottom: 0.3vw; }
+  .bvh .handoff-col .item { background: rgba(255,255,255,0.5); color: #553e0f; }
+  .bvh-arr { display: flex; align-items: center; color: #a89677; font-size: 1.3vw; }
+  .res-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.8vw; align-items: stretch; }
+  .res-col { padding: 0.5vw; }
+  .res-col h3 { margin: 0 0 0.2vw; font-size: 1.5vw; color: var(--ink); }
+  .res-col .ssub { font-size: 0.95vw; color: var(--muted); margin-bottom: 1vw; }
+  .res-card { border-radius: 8px; padding: 0.6vw 1vw; margin-bottom: 0.45vw; font-size: 1.0vw; }
+  .res-before { background: #f1efe8; color: var(--muted); }
+  .res-after { background: #eaf3de; color: #173404; }
+  .res-after.brand { background: #e8f1fb; color: #185FA5; }
+  .res-arrow { display: flex; align-items: center; justify-content: center; font-size: 2vw; color: #185FA5; }
+  .lessons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin-top: 1.5vw; }
+  .lesson { text-align: center; }
+  .lesson .ic { font-size: 3vw; color: #185FA5; margin-bottom: 0.6vw; }
+  .lesson .lab { font-size: 1.4vw; font-weight: 700; color: #185FA5; line-height: 1.2; }
+  .lesson .sub { font-size: 0.95vw; color: var(--muted); margin-top: 0.4vw; line-height: 1.4; }
+  .reveal .slides { width: 100%; height: 100%; }
+  .reveal .slides > section { width: 100%; height: 100%; padding: 0; }
+  .reveal .slides > section > * { width: 100%; height: 100%; }
+
+  /* Flowchart shared styles (used on multiple slides) */
+  .fc { display: block; width: 100%; height: 100%; }
+  .fc rect.node-rect { fill: #f7f9fb; stroke: #c4cdd8; stroke-width: 1.5; rx: 8; }
+  .fc rect.node-rect.accent { fill: #e8f1fb; stroke: #185FA5; stroke-width: 2; }
+  .fc ellipse.node-rect { fill: #f7f9fb; stroke: #c4cdd8; stroke-width: 1.5; }
+  .fc ellipse.node-rect.terminal { fill: #0C426E; stroke: #0C426E; }
+  .fc rect.node-rect.terminal { fill: #0C426E; stroke: #0C426E; }
+  .fc .node-diamond { fill: #fcecec; stroke: #b3261e; stroke-width: 1.8; }
+  .fc .node-text { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; font-weight: 500; }
+  .fc .node-text.term { fill: #fff; }
+  .fc .node-text.mono { font-family: 'SF Mono', Menlo, monospace; font-size: 11px; }
+  .fc .edge { stroke: #5f6b78; stroke-width: 1.6; fill: none; }
+  .fc .edge-label { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; fill: var(--muted); text-anchor: middle; font-style: italic; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+
+  /* Multi-line cover title (topic-led) — overrides the .cover .title defaults */
+  .cover .title.cover-title-stack { font-size: 4.4vw; top: 22%; line-height: 1.05; }
+
+  /* Roux walkthrough: clickable step list left, screenshot panel right */
+  .roux-wt { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 2vw; height: 100%; align-items: start; }
+  .roux-wt-steps { display: flex; flex-direction: column; gap: 0.5vw; padding-top: 0.5vw; }
+  .roux-step { display: flex; align-items: center; gap: 0.8vw; background: #f7f9fb; border: 1px solid #dfe5ec; border-radius: 8px; padding: 0.7vw 1vw; cursor: pointer; transition: all .15s; font-family: inherit; text-align: left; }
+  .roux-step:hover { border-color: #99b4d0; }
+  .roux-step.active { background: #e8f1fb; border-color: #185FA5; border-left-width: 3px; }
+  .roux-step .num { width: 1.7vw; height: 1.7vw; border-radius: 50%; background: #fff; border: 1px solid #c4cdd8; display: flex; align-items: center; justify-content: center; font-size: 0.95vw; color: var(--muted); flex-shrink: 0; font-weight: 600; }
+  .roux-step.active .num { background: #185FA5; color: #fff; border-color: #185FA5; }
+  .roux-step .lab { font-size: 1.0vw; color: var(--ink); line-height: 1.3; display: block; font-weight: 500; }
+  .roux-step .sub { font-size: 0.78vw; color: var(--muted); margin-top: 0.15vw; display: block; }
+  .roux-screen { background: #f1efe8; border: 2px dashed #b4b2a9; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #5f5e5a; padding: 1.5vw; align-self: start; }
+  .roux-screen.has-img { background: #1a1a1a; border: 1px solid #444; border-radius: 12px; padding: 0; overflow: hidden; width: 100%; aspect-ratio: 16/10; align-self: start; }
+  .roux-screen img { width: 100%; height: auto; display: block; }
+  .roux-screen .ph-icon { font-size: 3.5vw; opacity: 0.5; margin-bottom: 0.6vw; }
+  .roux-screen .ph-label { font-size: 1.15vw; font-weight: 600; }
+  .roux-screen .ph-sub { font-size: 0.9vw; color: #888780; margin-top: 0.3vw; text-align: center; }
+
+  /* Small callout under the Roux step list — names the Riverpod walked-back without taking its own slide */
+  .roux-callout { margin-top: 0.9vw; padding: 0.7vw 1vw; background: #f7f4ec; border-left: 3px solid #a89677; border-radius: 6px; font-size: 0.85vw; color: var(--ink-soft); line-height: 1.45; }
+  .roux-callout .ti { color: #a89677; margin-right: 0.35vw; vertical-align: -2px; }
+  .roux-callout b { color: var(--ink); font-weight: 600; }
+
+  /* Roux decision slide: walked-back-as-deliberate */
+  .roux-dec { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; height: 80%; align-items: center; padding-top: 1vw; }
+  .roux-dec-paths { position: relative; }
+  .roux-path { display: flex; align-items: center; gap: 1vw; padding: 1vw 1.4vw; border-radius: 10px; margin-bottom: 0.8vw; }
+  .roux-path.crossed { background: #fcecec; border: 1px solid #e7c0c0; opacity: 0.85; position: relative; }
+  .roux-path.crossed::after { content: ""; position: absolute; left: 1vw; right: 1vw; top: 50%; height: 2px; background: var(--danger); transform: rotate(-2deg); }
+  .roux-path.kept { background: #eaf3de; border: 1px solid #c0dd97; }
+  .roux-path .ic { font-size: 1.8vw; flex-shrink: 0; }
+  .roux-path.crossed .ic { color: var(--danger); }
+  .roux-path.kept .ic { color: #4a7a1a; }
+  .roux-path .lbl { font-size: 1.15vw; color: var(--ink); font-weight: 500; }
+  .roux-path .sub { font-size: 0.9vw; color: var(--muted); margin-top: 0.2vw; }
+  .roux-dec-narr { font-size: 1.2vw; color: var(--ink-soft); line-height: 1.55; }
+  .roux-dec-narr p { margin: 0 0 1vw 0; }
+  .roux-dec-narr .pull { font-size: 1.4vw; color: var(--ink); font-weight: 600; line-height: 1.35; padding: 1vw 1.2vw; background: #e8f1fb; border-left: 3px solid #185FA5; border-radius: 6px; margin: 0.8vw 0 0; }
+
+  /* Shopping List intro/bridge slide */
+  .sl-intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3vw; height: 100%; align-items: center; }
+  .sl-intro-text h3 { font-size: 2.4vw; font-weight: 700; color: var(--ink); margin: 0 0 1vw 0; line-height: 1.1; }
+  .sl-intro-text p { font-size: 1.3vw; color: var(--ink-soft); line-height: 1.55; margin: 0 0 0.8vw 0; }
+  .sl-intro-text .tag { display: inline-block; font-size: 0.95vw; color: #185FA5; background: #e8f1fb; padding: 0.3vw 0.9vw; border-radius: 14px; margin-bottom: 1vw; font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase; }
+  .sl-prod-wrap { background: linear-gradient(135deg, #f7f9fb 0%, #eaf0f6 100%); border-radius: 14px; padding: 2vw; display: flex; align-items: center; justify-content: center; height: 80%; }
+  .sl-prod-ph { display: flex; flex-direction: column; align-items: center; gap: 1vw; color: #5f6b78; }
+  .sl-prod-ph .icon { font-size: 8vw; color: #99b4d0; }
+  .sl-prod-ph .name { font-size: 1.3vw; font-weight: 600; color: var(--ink); }
+  .sl-prod-ph .sub { font-size: 0.95vw; color: var(--muted); }
+
+  /* Combined Results + Lessons styling tweak (smaller cards to fit both) */
+  .res-compact .res-card { padding: 0.5vw 0.9vw; font-size: 0.95vw; margin-bottom: 0.35vw; }
+  .res-compact .res-col h3 { font-size: 1.3vw; }
+  .res-compact .res-col .ssub { font-size: 0.85vw; margin-bottom: 0.8vw; }
+  .res-compact .lessons { margin-top: 1vw; }
+  .res-compact .lesson .ic { font-size: 2.4vw; }
+  .res-compact .lesson .lab { font-size: 1.2vw; }
+  .res-compact .lesson .sub { font-size: 0.85vw; }
+
+  /* Recurrence UI bridge slide — large screenshot panel, brief caption */
+  .rec-ui-bridge { display: grid; grid-template-columns: 1fr 1.4fr; gap: 3vw; height: 100%; align-items: center; padding-top: 2vw; }
+  .rec-ui-text h3 { font-size: 2.0vw; font-weight: 700; color: var(--ink); margin: 0 0 1vw 0; line-height: 1.15; }
+  .rec-ui-text p { font-size: 1.25vw; color: var(--ink-soft); line-height: 1.55; margin: 0; }
+  .rec-ui-shot { background: #1a1a1a; border: 1px solid #444; border-radius: 14px; padding: 1.5vw; display: flex; align-items: center; justify-content: center; height: 78%; overflow: hidden; }
+  .rec-ui-shot img { width: 100%; height: 100%; object-fit: contain; }
+  .rec-ui-shot.placeholder { background: #f1efe8; border: 2px dashed #b4b2a9; color: #5f5e5a; flex-direction: column; }
+  .rec-ui-shot.placeholder .ph-icon { font-size: 4vw; opacity: 0.5; margin-bottom: 0.6vw; }
+  .rec-ui-shot.placeholder .ph-label { font-size: 1.15vw; font-weight: 600; }
+  .rec-ui-shot.placeholder .ph-sub { font-size: 0.9vw; color: #888780; margin-top: 0.3vw; text-align: center; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- SLIDE 1: Cover (topic-led, like Dan/Isaac) -->
+<section data-background-color="#0C426E">
+  <div class="cover">
+    <img class="logo" src="assets/GEAppl.png" alt="GE Appliances, a Haier company">
+    <div class="circle"></div>
+    <div class="title cover-title-stack">Feedback App<br>&amp; Shopping List<br>Recurrence</div>
+    <div class="sub">Rocket OTA &mdash; 1st Rotation</div>
+    <div class="meta">
+      <div class="name">Parth Sundaram</div>
+      <div class="line">AL &mdash; Daniel Guilford</div>
+      <div class="line">CS &amp; Data Science / AI @ Rose-Hulman</div>
+      <div class="line">Spring 2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- FLYBY: Shopping List (in feedback-deep deck) -->
+<section data-background-color="#ffffff">
+  <div class="content">
+    <div class="banner">
+      <h2 class="banner-title">Shopping List &mdash; Quick Look</h2>
+      <img class="banner-logo" src="assets/GEAppl.png" alt="GE Appliances">
+    </div>
+    <div class="body">
+      <div class="rec-ui-bridge">
+        <div class="rec-ui-text">
+          <i class="ti ti-refresh" style="font-size:2.8vw; color:#185FA5; display:block; margin-bottom:0.8vw;"></i>
+          <h3>Second project: recurring items on the fridge.</h3>
+          <p>Added a recurrence field to the shopping list app on connected refrigerators &mdash; wrapped a generated type so the feature survives spec regeneration. Happy to go deeper in Q&amp;A.</p>
+        </div>
+        <div class="roux-screen has-img">
+          <img src="assets/add.png" alt="Recurrence UI">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: Feedback App - Business Need (contextual loop) -->
+<section data-background-color="#ffffff">
+  <div class="content">
+    <div class="banner">
+      <h2 class="banner-title">Feedback App &mdash; Business Need</h2>
+      <img class="banner-logo" src="assets/GEAppl.png" alt="GE Appliances">
+    </div>
+    <div class="body">
+      <div class="ctx-loop">
+        <div class="ctx-text">
+          <h3>Where the feedback app fits.</h3>
+          <p>GE ships experimental features to test units over the air. Testers try them on real appliances.</p>
+          <p>There was no structured way to report back. Feedback got scattered and lost.</p>
+          <div class="accent-line">The app collects structured reports in one place.</div>
+        </div>
+        <svg class="ctx-loop-svg" viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="loop-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#c4cdd8"/>
+            </marker>
+            <marker id="loop-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#185FA5"/>
+            </marker>
+          </defs>
+          <rect class="loop-node" x="135" y="20" width="150" height="56" rx="10"/>
+          <text class="loop-tx" x="210" y="42">GE ships feature</text>
+          <text class="loop-sub" x="210" y="60">over the air</text>
+          <rect class="loop-node" x="300" y="150" width="110" height="56" rx="10"/>
+          <text class="loop-tx" x="355" y="172">Testers try</text>
+          <text class="loop-sub" x="355" y="190">on real units</text>
+          <rect class="loop-node gap" x="135" y="280" width="150" height="60" rx="10"/>
+          <text class="loop-tx gap" x="210" y="303">Feedback App</text>
+          <text class="loop-sub" x="210" y="321" style="fill:#185FA5">structured reports</text>
+          <rect class="loop-node" x="10" y="150" width="110" height="56" rx="10"/>
+          <text class="loop-tx" x="65" y="172">Team acts</text>
+          <text class="loop-sub" x="65" y="190">on what's collected</text>
+          <path class="loop-arc" d="M 285 55 Q 360 75 370 150" marker-end="url(#loop-arrow)"/>
+          <path class="loop-arc blue" stroke="#185FA5" d="M 350 206 Q 320 290 285 305" marker-end="url(#loop-arrow-blue)"/>
+          <path class="loop-arc blue" stroke="#185FA5" d="M 135 305 Q 95 290 70 206" marker-end="url(#loop-arrow-blue)"/>
+          <path class="loop-arc" d="M 60 150 Q 55 75 135 55" marker-end="url(#loop-arrow)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: Roux Integration - Walkthrough -->
+<section data-background-color="#ffffff">
+  <div class="content">
+    <div class="banner">
+      <h2 class="banner-title">Roux Integration &mdash; Walkthrough</h2>
+      <img class="banner-logo" src="assets/GEAppl.png" alt="GE Appliances">
+    </div>
+    <div class="body">
+      <p class="lead" style="margin-bottom: 1.2vw;">Migrated the entire UI to GE's Roux design system &mdash; click a step to see the screen.</p>
+      <div class="roux-wt">
+        <div class="roux-wt-steps">
+          <button class="roux-step active" onclick="rouxSel(1)">
+            <span class="num">1</span>
+            <span><span class="lab">Home &mdash; pick a path</span><span class="sub">review feature vs share app feedback</span></span>
+          </button>
+          <button class="roux-step" onclick="rouxSel(2)">
+            <span class="num">2</span>
+            <span><span class="lab">Feature list</span><span class="sub">grouped by app, centered names</span></span>
+          </button>
+          <button class="roux-step" onclick="rouxSel(3)">
+            <span class="num">3</span>
+            <span><span class="lab">Submit form</span><span class="sub">reason dropdown, comment, rating</span></span>
+          </button>
+          <button class="roux-step" onclick="rouxSel(4)">
+            <span class="num">4</span>
+            <span><span class="lab">Confirmation</span><span class="sub">summary then home</span></span>
+          </button>
+          <button class="roux-step" onclick="rouxSel(5)">
+            <span class="num">5</span>
+            <span><span class="lab">Previous Reviews</span><span class="sub">pending chip for offline-queued</span></span>
+          </button>
+          <div class="roux-callout">
+            <i class="ti ti-info-circle"></i><b>Riverpod 2.x:</b> Roux declares a hard dependency, so I reverted from Riverpod 3.x to 2.x.
+          </div>
+        </div>
+        <div class="roux-screen has-img" id="rouxScreen">
+          <img id="rouxImg" src="assets/home.png" style="width:100%;height:100%;object-fit:contain;">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: Feedback App - Approach (clickable design decisions) -->
+<section data-background-color="#ffffff">
+  <div class="content">
+    <div class="banner">
+      <h2 class="banner-title">Feedback App &mdash; Approach</h2>
+      <img class="banner-logo" src="assets/GEAppl.png" alt="GE Appliances">
+    </div>
+    <div class="body">
+      <p class="lead">Built the majority of a working feedback tool from a 3-screen skeleton &mdash; click a decision to see it.</p>
+      <div class="approach-grid">
+        <div>
+          <div class="pipe-col" id="pipeCol"></div>
+          <div class="pipe-note">Lower items are widget-specific &mdash; happy to go deeper in Q&amp;A.</div>
+        </div>
+        <div class="rv-panel">
+          <div class="rv-head">
+            <div class="rv-title" id="rvTitle">Click a decision</div>
+          </div>
+          <div class="rv-body" id="rvBody"><div class="rv-empty">Click a design decision to see it.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE: Feedback App - Next Steps -->
+<section data-background-color="#ffffff">
+  <div class="content">
+    <div class="banner">
+      <h2 class="banner-title">Feedback App &mdash; Next Steps</h2>
+      <img class="banner-logo" src="assets/GEAppl.png" alt="GE Appliances">
+    </div>
+    <div class="body">
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2vw; margin-top: 2.5vw; max-width: 70%; margin-left: auto; margin-right: auto;">
+        <div style="background: #f7f9fb; border: 1px solid #dfe5ec; border-radius: 10px; padding: 1.6vw 1.8vw;">
+          <div style="font-size: 2.4vw; color: #185FA5; margin-bottom: 0.6vw;"><i class="ti ti-plug"></i></div>
+          <div style="font-size: 1.3vw; font-weight: 600; color: var(--ink); margin-bottom: 0.4vw;">Wire the backend</div>
+          <div style="font-size: 1.0vw; color: var(--muted); line-height: 1.5;">Swap the in-memory persistence for the real API. The repository abstraction means providers and UI don't change.</div>
+        </div>
+        <div style="background: #f7f9fb; border: 1px solid #dfe5ec; border-radius: 10px; padding: 1.6vw 1.8vw;">
+          <div style="font-size: 2.4vw; color: #185FA5; margin-bottom: 0.6vw;"><i class="ti ti-forms"></i></div>
+          <div style="font-size: 1.3vw; font-weight: 600; color: var(--ink); margin-bottom: 0.4vw;">Self-service feature registration</div>
+          <div style="font-size: 1.0vw; color: var(--muted); line-height: 1.5;">A registration schema so teams add their own experimental features without touching the feedback app at all.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reflection (feedback-deep version) -->
+<section data-background-color="#ffffff">
+  <div class="content">
+    <div class="banner">
+      <h2 class="banner-title">Reflection</h2>
+      <img class="banner-logo" src="assets/GEAppl.png" alt="GE Appliances">
+    </div>
+    <div class="body">
+      <p class="lead">Two projects, two halves of the same job.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; margin-top: 3vw;">
+        <div>
+          <div style="font-size: 2.4vw; color: #185FA5; margin-bottom: 0.6vw;"><i class="ti ti-tools"></i></div>
+          <div style="font-size: 1.5vw; font-weight: 700; color: var(--ink); margin-bottom: 0.6vw;">Build from nothing</div>
+          <div style="font-size: 1.05vw; color: var(--muted); line-height: 1.55;">Feedback app: empty skeleton, unfamiliar stack &mdash; shipped a working system in Flutter from a dead start, then onto GE's design system.</div>
+        </div>
+        <div>
+          <div style="font-size: 2.4vw; color: #185FA5; margin-bottom: 0.6vw;"><i class="ti ti-route"></i></div>
+          <div style="font-size: 1.5vw; font-weight: 700; color: var(--ink); margin-bottom: 0.6vw;">Decide within constraints</div>
+          <div style="font-size: 1.05vw; color: var(--muted); line-height: 1.55;">Shopping list: mature codebase, hard constraints &mdash; built recurrence by wrapping a generated type so it survives spec regeneration.</div>
+        </div>
+      </div>
+      <p style="text-align: center; font-size: 1.2vw; color: var(--ink); font-weight: 600; margin-top: 3vw; line-height: 1.4;">Construction skill in an empty room, and judgment under constraint in someone else's house &mdash; the two halves of real software work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 16: Thank You -->
+<section data-background-color="#0C426E">
+  <div class="closing">
+    <img class="logo" src="assets/GEAppl.png" alt="GE Appliances, a Haier company">
+    <div class="circle-tr"></div>
+    <div class="circle-br"></div>
+    <div class="thanks">Thank You!</div>
+    <div class="closing-meta">
+      <div class="name">Parth Sundaram</div>
+      <div class="line">AL &mdash; Daniel Guilford</div>
+      <div class="line">CS &amp; Data Science / AI @ Rose-Hulman</div>
+      <div class="line">Spring 2026</div>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash: false, width: 1600, height: 900, margin: 0, minScale: 0.2, maxScale: 2.0, controls: true, progress: true });
+
+  var pipeData = [
+    {n:1, label:"Data-driven feature list", mono:"select_feature_widget", title:"Feature list is data, not UI"},
+    {n:5, label:"FeedbackRepository", mono:"feedback_repository", title:"An interface, persistence swappable"},
+    {n:4, label:"Serialization-ready model", mono:"feedback_submission", title:"Immutable, serialization-ready"},
+    {n:2, label:"Reason gates the rating", mono:"drop_down_menu_widget", title:"Reason gates the rating"},
+    {n:3, label:"Dual-mode rating widget", mono:"bar_rating_widget", title:"Dual-mode widget"},
+    {n:6, label:"Confirmation screen", mono:"confirmation_screen", title:"Capture before reset"},
+    {n:7, label:"Previous Reviews", mono:"prev_reviews_screen", title:"Same repository, both directions"}
+  ];
+
+  var rvDiagram = {
+    1: '<svg class="rv-svg" viewBox="0 0 300 200"><rect class="b accent" x="100" y="10" width="100" height="34" rx="7"/><text class="tx accent" x="150" y="27">features[]</text><line class="ln" x1="150" y1="44" x2="150" y2="64"/><line class="ln" x1="60" y1="64" x2="240" y2="64"/><line class="ln" x1="60" y1="64" x2="60" y2="78"/><line class="ln" x1="150" y1="64" x2="150" y2="78"/><line class="ln" x1="240" y1="64" x2="240" y2="78"/><rect class="b" x="20" y="78" width="80" height="30" rx="6"/><text class="tx" x="60" y="93" style="font-size:11px">OTA-Sync</text><rect class="b" x="110" y="78" width="80" height="30" rx="6"/><text class="tx" x="150" y="93" style="font-size:11px">Recipes</text><rect class="b" x="200" y="78" width="80" height="30" rx="6"/><text class="tx" x="240" y="93" style="font-size:11px">Scan</text><text class="lbl" x="150" y="140">edit the list &rarr; UI updates itself</text><text class="lbl" x="150" y="160" style="fill:#185FA5">no layout code touched</text></svg>',
+    2: '<svg class="rv-svg" viewBox="0 0 300 200"><rect class="b accent" x="90" y="10" width="120" height="34" rx="7"/><text class="tx accent" x="150" y="27">reason</text><line class="ln" x1="150" y1="44" x2="150" y2="60"/><line class="ln" x1="80" y1="60" x2="220" y2="60"/><line class="ln" x1="80" y1="60" x2="80" y2="74"/><line class="ln blue" x1="220" y1="60" x2="220" y2="74"/><rect class="b" x="20" y="74" width="120" height="46" rx="6"/><text class="tx" x="80" y="92" style="font-size:11px">Bug / Improve</text><text class="lbl" x="80" y="108">no rating</text><rect class="b accent" x="160" y="74" width="120" height="46" rx="6"/><text class="tx accent" x="220" y="92" style="font-size:11px">Rate / App</text><text class="lbl" x="220" y="108" style="fill:#185FA5">1&ndash;5 rating</text><text class="lbl" x="150" y="150">one control branches the form</text></svg>',
+    3: '<svg class="rv-svg" viewBox="0 0 300 200"><rect class="b accent" x="95" y="80" width="110" height="38" rx="7"/><text class="tx accent" x="150" y="99">BarRating</text><line class="ln" x1="95" y1="99" x2="55" y2="99"/><line class="ln" x1="205" y1="99" x2="245" y2="99"/><rect class="b" x="10" y="80" width="46" height="38" rx="6"/><text class="tx" x="33" y="95" style="font-size:9px">submit</text><text class="tx" x="33" y="107" style="font-size:9px">form</text><rect class="b" x="244" y="80" width="50" height="38" rx="6"/><text class="tx" x="269" y="95" style="font-size:9px">Previous</text><text class="tx" x="269" y="107" style="font-size:9px">Reviews</text><text class="lbl" x="100" y="50">onChanged &ne; null</text><text class="lbl" x="100" y="66" style="fill:#185FA5">interactive</text><text class="lbl" x="210" y="50">onChanged = null</text><text class="lbl" x="210" y="66">read-only</text><text class="lbl" x="150" y="150">one widget, two modes</text></svg>',
+    4: '<svg class="rv-svg" viewBox="0 0 300 200"><text class="lbl" x="150" y="22">copyWith</text><rect class="b" x="20" y="32" width="100" height="46" rx="7"/><text class="tx" x="70" y="50" style="font-size:11px">Submission</text><text class="lbl" x="70" y="66">immutable</text><line class="ln blue" x1="120" y1="55" x2="180" y2="55"/><rect class="b accent" x="180" y="32" width="100" height="46" rx="7"/><text class="tx accent" x="230" y="50" style="font-size:11px">Submission\'</text><text class="lbl" x="230" y="66">new instance</text><line class="ln blue" x1="70" y1="78" x2="70" y2="108"/><rect class="b dash" x="20" y="108" width="100" height="46" rx="7"/><text class="tx" x="70" y="126" style="font-size:11px">toJson()</text><text class="lbl" x="70" y="142" style="fill:#185FA5">API-ready</text><text class="lbl" x="225" y="120">endpoint</text><text class="lbl" x="225" y="136">doesn\'t exist yet</text></svg>',
+    5: '<svg class="rv-svg" viewBox="0 0 300 200"><rect class="b accent" x="90" y="14" width="120" height="34" rx="7"/><text class="tx accent" x="150" y="31">Repository</text><text class="lbl" x="150" y="62">one interface</text><line class="ln" x1="150" y1="48" x2="150" y2="72"/><line class="ln" x1="55" y1="72" x2="245" y2="72"/><line class="ln" x1="55" y1="72" x2="55" y2="88"/><line class="ln" x1="150" y1="72" x2="150" y2="88"/><line class="ln" x1="245" y1="72" x2="245" y2="88"/><rect class="b" x="15" y="88" width="80" height="40" rx="6"/><text class="tx" x="55" y="104" style="font-size:10px">in-memory</text><text class="lbl" x="55" y="119">today</text><rect class="b dash" x="110" y="88" width="80" height="40" rx="6"/><text class="tx" x="150" y="104" style="font-size:10px">local DB</text><text class="lbl" x="150" y="119">swap-in</text><rect class="b dash" x="205" y="88" width="80" height="40" rx="6"/><text class="tx" x="245" y="104" style="font-size:10px">real API</text><text class="lbl" x="245" y="119">swap-in</text><text class="lbl" x="150" y="160" style="fill:#185FA5">swap the store, UI never changes</text></svg>',
+    6: '<svg class="rv-svg" viewBox="0 0 300 200"><rect class="b accent" x="20" y="40" width="110" height="40" rx="7"/><text class="tx accent" x="75" y="56" style="font-size:11px">capture vals</text><text class="lbl" x="75" y="71">local copy</text><line class="ln blue" x1="130" y1="60" x2="170" y2="60"/><rect class="b" x="170" y="40" width="110" height="40" rx="7"/><text class="tx" x="225" y="56" style="font-size:11px">providers</text><text class="lbl" x="225" y="71">reset on nav</text><line class="ln" x1="75" y1="80" x2="75" y2="115"/><rect class="b" x="20" y="115" width="110" height="40" rx="7"/><text class="tx" x="75" y="131" style="font-size:11px">summary</text><text class="lbl" x="75" y="146" style="fill:#185FA5">shows real data</text><text class="lbl" x="225" y="125">would be blank</text><text class="lbl" x="225" y="141">if read after reset</text></svg>',
+    7: '<svg class="rv-svg" viewBox="0 0 300 200"><rect class="b accent" x="95" y="80" width="110" height="40" rx="7"/><text class="tx accent" x="150" y="96">Repository</text><text class="lbl" x="150" y="111">one source</text><line class="ln blue" x1="95" y1="90" x2="50" y2="50"/><line class="ln blue" x1="95" y1="110" x2="50" y2="150"/><rect class="b" x="10" y="32" width="80" height="36" rx="6"/><text class="tx" x="50" y="46" style="font-size:9px">submit</text><text class="lbl" x="50" y="60">writes</text><rect class="b" x="10" y="132" width="80" height="36" rx="6"/><text class="tx" x="50" y="146" style="font-size:9px">Prev Reviews</text><text class="lbl" x="50" y="160">reads</text><text class="lbl" x="220" y="96">pending items</text><text class="lbl" x="220" y="112" style="fill:#185FA5">show a chip</text></svg>'
+  };
+
+  var rvMode = 'diagram';
+  var rvCurrent = null;
+  var pipeCol = document.getElementById('pipeCol');
+  if (pipeCol) pipeData.forEach(function(node, i) {
+    var btn = document.createElement('button');
+    btn.className = 'pn'; btn.id = 'pn' + node.n;
+    btn.onclick = function() { pipeSel(node.n); };
+    btn.innerHTML = '<span class="num">'+(i+1)+'</span><span class="l">'+node.label+'</span><span class="m">'+node.mono+'</span>';
+    pipeCol.appendChild(btn);
+    if (i < pipeData.length - 1) { var c = document.createElement('div'); c.className = 'conn'; pipeCol.appendChild(c); }
+  });
+  function rvRender() {
+    var body = document.getElementById('rvBody');
+    var titleEl = document.getElementById('rvTitle');
+    if (!rvCurrent) { body.innerHTML = '<div class="rv-empty">Click a design decision to see it.</div>'; titleEl.textContent = 'Click a decision'; return; }
+    var d = pipeData.find(function(x){ return x.n===rvCurrent; });
+    titleEl.textContent = d.title;
+    body.innerHTML = rvDiagram[rvCurrent];
+  }
+  function pipeSel(n) {
+    pipeData.forEach(function(node) { document.getElementById('pn'+node.n).classList.toggle('active', node.n===n); });
+    rvCurrent = n;
+    rvRender();
+  }
+
+  function wdmMode(m) {
+    var s = document.getElementById('wdmStage');
+    s.classList.remove('modify-on','wrap-on','destroyed');
+    s.classList.add(m+'-on');
+    document.getElementById('wdmModify').classList.toggle('active', m==='modify');
+    document.getElementById('wdmWrap').classList.toggle('active', m==='wrap');
+  }
+  function wdmRegen() {
+    var s = document.getElementById('wdmStage'),
+        pulse = document.getElementById('wdmPulse'),
+        gen = document.getElementById('wdmGen');
+    pulse.classList.remove('fire'); void pulse.offsetWidth; pulse.classList.add('fire');
+    s.classList.remove('destroyed');
+    void s.offsetWidth;
+    setTimeout(function() {
+      gen.classList.remove('shake'); void gen.offsetWidth; gen.classList.add('shake');
+      if (s.classList.contains('modify-on')) {
+        s.classList.add('destroyed');
+      }
+    }, 700);
+  }
+
+  var rxUnit = 'weeks', rxDueDay = 14;
+  function rxSetUnit(u) {
+    rxUnit = u;
+    document.querySelectorAll('#rxUnit button').forEach(function(b) { b.classList.toggle('active', b.dataset.u===u); });
+    rxUpdate();
+  }
+  function rxUpdate() {
+    var interval = Math.max(1, parseInt(document.getElementById('rxInt').value)||1);
+    var perUnit = rxUnit==='days' ? 1 : rxUnit==='weeks' ? 7 : 30;
+    rxDueDay = interval * perUnit;
+    var now = parseInt(document.getElementById('rxNow').value);
+    document.getElementById('rxNowOut').textContent = now + ' day' + (now===1?'':'s');
+    document.getElementById('rxC1').textContent = interval;
+    document.getElementById('rxC2').textContent = rxUnit;
+    document.getElementById('rxDueDay').textContent = rxDueDay;
+    var maxDay = 90;
+    var duePct = 6 + Math.min(rxDueDay/maxDay, 1) * 88;
+    document.getElementById('rxDueMark').style.left = duePct + '%';
+    document.getElementById('rxDueLabel').style.left = duePct + '%';
+    var nowPct = 6 + Math.min(now/maxDay, 1) * 88;
+    document.getElementById('rxNowMark').style.left = nowPct + '%';
+    var st = document.getElementById('rxStatus');
+    if (now >= rxDueDay) { st.className = 'rx-status due'; st.innerHTML = '<i class="ti ti-check" style="font-size:1vw"></i>due'; }
+    else { st.className = 'rx-status notdue'; st.innerHTML = '<i class="ti ti-clock" style="font-size:1vw"></i>not yet'; }
+  }
+  if (document.getElementById("rxInt")) rxUpdate();
+
+  var rouxData = {
+    1: { lab: "Home — pick a path",  sub: "review feature vs share app feedback", img: "assets/home.png" },
+    2: { lab: "Feature list",        sub: "grouped by app, centered names",        img: "assets/feature-list.png" },
+    3: { lab: "Submit form",         sub: "reason dropdown, comment, rating",      img: "assets/form.png" },
+    4: { lab: "Confirmation",        sub: "summary then home",                     img: "assets/confirm.png" },
+    5: { lab: "Previous Reviews",    sub: "pending chip for offline-queued",       img: "assets/prevrev.png" }
+  };
+  function rouxSel(n) {
+    document.querySelectorAll('.roux-step').forEach(function(b, i) { b.classList.toggle('active', i+1===n); });
+    var d = rouxData[n];
+    var screen = document.getElementById('rouxScreen');
+    if (d.img) {
+      screen.className = 'roux-screen has-img';
+      screen.innerHTML = '<img src="' + d.img + '" alt="' + d.lab + '">';
+    } else {
+      screen.className = 'roux-screen';
+      screen.innerHTML =
+        '<div class="ph-icon"><i class="ti ti-photo"></i></div>' +
+        '<div class="ph-label">' + d.lab + '</div>';
+    }
+  }
+</script>
+</body>
+</html>
